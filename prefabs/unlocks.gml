@@ -10,7 +10,7 @@ var grid = get_grid_master()
 grid.floor_sprite = sprite_get("spr_shopFloor_5items")
 
 var price = global.struct_get_safe(global.server_data.ConnectionInfo.slot_data, "CampShopStartingPrice", 10000)
-var increase_price = global.struct_get_safe(global.server_data.ConnectionInfo.slot_data, "CampShopPriceModifier", 2500)
+var increase_price = global.struct_get_safe(global.server_data.ConnectionInfo.slot_data, "CampShopPriceModifier", 2000)
 var slot = 0
 
 for(var stock = 0; stock <= global.struct_get_safe(global.unlocked_items, "shop restocks", 0); stock++){
@@ -19,5 +19,7 @@ for(var stock = 0; stock <= global.struct_get_safe(global.unlocked_items, "shop 
         global.ap_shop_item(slot, loc_name, 0 + item, 5, price)
         slot++
     }
-    price += increase_price
+    if stock < 10 {
+        price += increase_price
+    }
 }
