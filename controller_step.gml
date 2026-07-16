@@ -114,7 +114,7 @@ if(array_length(message_queue) > 0 and !game_is_paused() and !is_title() and !gr
                 var message = array_shift(other.message_queue)
                 var queue = ds_queue_from_id(text_queue)
                 unit.name_override = message.source
-                ds_queue_enqueue(queue, [unit.id, 1, message.text, undefined, false])
+                ds_queue_enqueue(queue, [unit.id, 1, string_concat(message.source, ": ", message.text), undefined, false])
                 other.ap_dialogues++
                 other.do_dialogue_proceed = true
             }
