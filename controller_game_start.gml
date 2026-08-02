@@ -360,30 +360,28 @@ set_shop_item_data = function(locationscouts){
             if(variable_struct_exists(locationscouts, location) and found == false){
                 var loc_info = variable_struct_get(locationscouts, location)
                 var item_name = string_replace_all(loc_info.item, "_", " ")
-                switch loc_info.flags {
-                    //progression item
-                    case 0b001:
-                        chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
-                        global.ap_color_map.progression, item_name, "[/c]! It seems to be quite important to them!")
-                        shop_item_price += 2000
-                    break
-                    //useful item
-                    case 0b010:
-                        chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
-                        global.ap_color_map.useful, item_name, "[/c]! It seems like it would come in handy!")
-                    break
-                    //filler item
-                    case 0b000:
-                        chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
-                        global.ap_color_map.filler, item_name, "[/c]! Maybe they could get some use out of it.")
-                        shop_item_price -= 2000
-                    break
-                    //trap item
-                    case 0b100:
-                        chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ",
-                        global.ap_color_map.trap, item_name, "[/c]! I don't think they'd like receiving this...")
-                        shop_item_price -= 4000
-                    break
+                //progression item
+                if(loc_info.flags & 0b001 != 0){
+                    chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
+                    global.ap_color_map.progression, item_name, "[/c]! It seems to be quite important to them!")
+                    shop_item_price += 2000
+                }
+                //useful item
+                else if(loc_info.flags & 0b010 != 0){
+                    chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
+                    global.ap_color_map.useful, item_name, "[/c]! It seems like it would come in handy!")
+                }
+                //trap item
+                else if(flag & 0b100 != 0){
+                    chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ",
+                    global.ap_color_map.trap, item_name, "[/c]! I don't think they'd like receiving this...")
+                    shop_item_price -= 4000
+                }
+                //filler item
+                else{
+                    chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
+                    global.ap_color_map.filler, item_name, "[/c]! Maybe they could get some use out of it.")
+                    shop_item_price -= 2000
                 }
                 name = item_name
                 found = true
