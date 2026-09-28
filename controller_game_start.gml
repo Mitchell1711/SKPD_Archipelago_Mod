@@ -57,6 +57,21 @@ global.server_data = {}
 global.client_data = {}
 variable_struct_set(global.client_data, "ap_session", apsession)
 
+global.game_sprites = {}
+
+var game_sprite_names = [
+	"Mario", 
+	"Zelda", 
+	"Sonic", 
+	"Pokemon", 
+	"Hollow Knight", 
+	"Celeste"]
+
+for(var i = 0; i < array_length(game_sprite_names); i++){
+	variable_struct_set(global.game_sprites, game_sprite_names[i], 
+	sprite_add(game_sprite_names[i], "sprites/item_icons/"+game_sprite_names[i], 1, true, false, 20, 20, noone))
+}
+
 //load info from this connection
 var connectioninfo = file_text_open("data\\server_ConnectionInfo.json", true)
 if(connectioninfo != -1){
@@ -355,6 +370,7 @@ process_items = function(itemlist){
 }
 
 set_shop_item_data = function(locationscouts){
+	var game_sprite_names = variable_struct_get_names(global.game_sprites)
     with(oUnit){
         if variable_instance_exists(id, "is_shop_location") {
             if(variable_struct_exists(locationscouts, location) and found == false){
@@ -384,8 +400,23 @@ set_shop_item_data = function(locationscouts){
                     shop_item_price -= 2000
                 }
                 name = item_name
+                
+                //add custom item sprites
+                var game_name = variable_struct_get(global.server_data.ConnectionInfo.game_names, loc_info.player)
+		        if(game_name != undefined){
+		        	for(var i = 0; i < array_length(game_sprite_names); i++){
+		        		if(string_pos(game_sprite_names[i], game_name) != 0){
+		        			var spr = variable_struct_get(global.game_sprites, game_sprite_names[i])
+		        			sprite_index = spr
+		        			sprite = spr
+		        			break
+		        		}
+		        	}
+		        }
+                
                 found = true
             }
+            
             global.save_location(location, 2)
         }
     }
