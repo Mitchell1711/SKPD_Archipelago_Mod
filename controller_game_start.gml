@@ -22,6 +22,10 @@ global.array_shuffle = function(input_array) {
 	return array;
 }
 
+add_game_sprite = function(game, frames = 1) {
+	return sprite_add(game, "sprites/item_icons/"+game+".png", frames, true, false, 20, 20, noone)
+}
+
 apsession = savedata_read("ap_session", 0)
 if(apsession == 0)
     print("WARNING! Couldn't find the current Archipelago session!")
@@ -57,19 +61,16 @@ global.server_data = {}
 global.client_data = {}
 variable_struct_set(global.client_data, "ap_session", apsession)
 
-global.game_sprites = {}
-
-var game_sprite_names = [
-	"Mario", 
-	"Zelda", 
-	"Sonic", 
-	"Pokemon", 
-	"Hollow Knight", 
-	"Celeste"]
-
-for(var i = 0; i < array_length(game_sprite_names); i++){
-	variable_struct_set(global.game_sprites, game_sprite_names[i], 
-	sprite_add(game_sprite_names[i], "sprites/item_icons/"+game_sprite_names[i], 1, true, false, 20, 20, noone))
+global.game_sprites = {
+	"Mario": add_game_sprite("Mario"),
+	"Zelda": add_game_sprite("Zelda"),
+	"Link": add_game_sprite("Zelda"),
+	"Celeste": add_game_sprite("Celeste"),
+	"Hollow Knight": add_game_sprite("Hollow Knight"),
+	"Sonic": add_game_sprite("Sonic"),
+	"Pokemon": add_game_sprite("Pokemon"),
+	"Mega Man": add_game_sprite("Mega Man"),
+	"MegaMan": add_game_sprite("MegaMan"),
 }
 
 //load info from this connection
