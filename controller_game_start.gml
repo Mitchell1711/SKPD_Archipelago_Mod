@@ -1,16 +1,18 @@
-global.ap_player_name = function(slot){
-    return variable_struct_get(global.server_data.ConnectionInfo.slot_info.name, slot)
-}
-
-global.ap_game_name = function(slot){
-	return variable_struct_get(global.server_data.ConnectionInfo.slot_info.game, slot)
-}
-
 global.struct_get_safe = function(struct, key, def){
     if(variable_struct_exists(struct, key)){
         return variable_struct_get(struct, key)
     }
     return def
+}
+
+global.ap_player_name = function(slot){
+	var slot_info = global.struct_get_safe(global.server_data.ConnectionInfo.slot_info, slot, 0)
+    return global.struct_get_safe(slot_info, "name", "Unknown")
+}
+
+global.ap_player_name = function(slot){
+	var slot_info = global.struct_get_safe(global.server_data.ConnectionInfo.slot_info, slot, 0)
+    return global.struct_get_safe(slot_info, "game", "Unknown")
 }
 
 global.array_shuffle = function(input_array) {
