@@ -43,7 +43,7 @@ repeat(array_length(packets_to_check)){
                     array_push(notif_queue, {
                         name: string_concat("[/cycle]", class_color, global.server_data.PrintJSON.item),
                         text: "To "+player_name,
-                        sprite: sprite_get("spr_apitem_relic")
+                        sprite: global.get_game_sprite(global.server_data.PrintJSON.player)
                     })
                 }
                 else if global.server_data.PrintJSON.type == "Chat" {

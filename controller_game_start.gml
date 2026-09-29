@@ -10,7 +10,7 @@ global.ap_player_name = function(slot){
     return global.struct_get_safe(slot_info, "name", "Unknown")
 }
 
-global.ap_player_name = function(slot){
+global.ap_game_name = function(slot){
 	var slot_info = global.struct_get_safe(global.server_data.ConnectionInfo.slot_info, slot, 0)
     return global.struct_get_safe(slot_info, "game", "Unknown")
 }
@@ -70,13 +70,27 @@ variable_struct_set(global.client_data, "ap_session", apsession)
 global.game_sprites = {
 	"Mario": add_game_sprite("Mario"),
 	"Zelda": add_game_sprite("Zelda"),
-	"Link": add_game_sprite("Zelda"),
+	"Link": sprite_get("Zelda"),
 	"Celeste": add_game_sprite("Celeste"),
 	"Hollow Knight": add_game_sprite("Hollow Knight"),
 	"Sonic": add_game_sprite("Sonic"),
 	"Pokemon": add_game_sprite("Pokemon"),
 	"Mega Man": add_game_sprite("Mega Man"),
-	"MegaMan": add_game_sprite("MegaMan"),
+	"MegaMan": sprite_get("Mega Man"),
+}
+
+global.game_sprite_names = variable_struct_get_names(global.game_sprites)
+
+global.get_game_sprite = function(slot) {
+	var game_name = global.ap_game_name(slot)
+    if(game_name != undefined){
+    	for(var i = 0; i < array_length(global.game_sprite_names); i++){
+    		if(string_pos(global.game_sprite_names[i], game_name) != 0){
+    			return variable_struct_get(global.game_sprites, global.game_sprite_names[i])
+    		}
+    	}
+    }
+    return sprite_get("spr_apitem_relic")
 }
 
 //load info from this connection
@@ -377,7 +391,6 @@ process_items = function(itemlist){
 }
 
 set_shop_item_data = function(locationscouts){
-	var game_sprite_names = variable_struct_get_names(global.game_sprites)
     with(oUnit){
         if variable_instance_exists(id, "is_shop_location") {
             if(variable_struct_exists(locationscouts, location) and found == false){
@@ -409,17 +422,9 @@ set_shop_item_data = function(locationscouts){
                 name = item_name
                 
                 //add custom item sprites
-                var game_name = global.ap_game_name(loc_info.player)
-		        if(game_name != undefined){
-		        	for(var i = 0; i < array_length(game_sprite_names); i++){
-		        		if(string_pos(game_sprite_names[i], game_name) != 0){
-		        			var spr = variable_struct_get(global.game_sprites, game_sprite_names[i])
-		        			sprite_index = spr
-		        			sprite = spr
-		        			break
-		        		}
-		        	}
-		        }
+                var spr = global.get_game_sprite(loc_info.player)
+                sprite_index = spr
+                sprite = spr
                 
                 found = true
             }
