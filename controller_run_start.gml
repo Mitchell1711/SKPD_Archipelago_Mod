@@ -1,9 +1,10 @@
 var add_mod = function(){
     for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
-        if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0)
+        if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0 ||
+        global.server_data.ConnectionInfo.slot_data.HatExpiration == 2)
             add_modifier(active_modifiers[i])
         else if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 1)
-            add_modifier(array_pop(active_modifiers))
+            add_modifier(array_shift(active_modifiers))
     }
 }
 

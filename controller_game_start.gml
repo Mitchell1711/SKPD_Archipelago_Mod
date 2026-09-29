@@ -1,5 +1,9 @@
 global.ap_player_name = function(slot){
-    return variable_struct_get(global.server_data.ConnectionInfo.player_names, slot)
+    return variable_struct_get(global.server_data.ConnectionInfo.slot_info.name, slot)
+}
+
+global.ap_game_name = function(slot){
+	return variable_struct_get(global.server_data.ConnectionInfo.slot_info.game, slot)
 }
 
 global.struct_get_safe = function(struct, key, def){
@@ -403,7 +407,7 @@ set_shop_item_data = function(locationscouts){
                 name = item_name
                 
                 //add custom item sprites
-                var game_name = variable_struct_get(global.server_data.ConnectionInfo.game_names, loc_info.player)
+                var game_name = global.ap_game_name(loc_info.player)
 		        if(game_name != undefined){
 		        	for(var i = 0; i < array_length(game_sprite_names); i++){
 		        		if(string_pos(game_sprite_names[i], game_name) != 0){
