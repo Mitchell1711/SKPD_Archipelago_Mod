@@ -179,15 +179,19 @@ global.ap_item_id_range = {
 }
 
 global.game_sprites = {
-	"Mario": add_game_sprite("Mario"),
-	"Zelda": add_game_sprite("Zelda"),
-	"Link": sprite_get("Zelda"),
-	"Celeste": add_game_sprite("Celeste"),
-	"Hollow Knight": add_game_sprite("Hollow Knight"),
-	"Sonic": add_game_sprite("Sonic"),
-	"Pokemon": add_game_sprite("Pokemon"),
-	"Mega Man": add_game_sprite("Mega Man"),
-	"MegaMan": sprite_get("Mega Man"),
+	"mario": add_game_sprite("Mario"),
+	"zelda": add_game_sprite("Zelda"),
+	"links awakening": sprite_get("Zelda"),
+	"link to the past": sprite_get("Zelda"),
+	"link between worlds": sprite_get("Zelda"),
+	"celeste": add_game_sprite("Celeste"),
+	"hollow knight": add_game_sprite("Hollow Knight"),
+	"sonic": add_game_sprite("Sonic"),
+	"pokemon": add_game_sprite("Pokemon"),
+	"mega man": add_game_sprite("Mega Man"),
+	"megaman": sprite_get("Mega Man"),
+	"hat in time": sChronoClock,
+	"blasphemous": sprite_get("Blasphemous")
 }
 
 global.game_sprite_names = variable_struct_get_names(global.game_sprites)
@@ -249,9 +253,9 @@ for(var i = 0; i < array_length(item_ids); i++){
 }
 
 global.get_item_sprite = function(slot, item_name) {
-	var game_name = global.ap_game_name(slot)
+	var game_name = string_lower(global.ap_game_name(slot))
 	//sprites for Shovel Knight games, mainly Pocket Dungeon
-	if(string_pos("Shovel Knight", game_name) != 0){
+	if(string_pos("shovel knight", game_name) != 0){
 		return global.struct_get_safe(global.name_to_sprite, item_name, sprite_get("spr_apitem_relic"))
 	}
 	//generic sprites for other games
