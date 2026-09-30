@@ -180,10 +180,20 @@ global.ap_item_id_range = {
 
 global.game_sprites = {
 	"mario": add_game_sprite("Mario"),
+	
+	//every zelda uses a different game name :D:D:D:D
 	"zelda": add_game_sprite("Zelda"),
 	"links awakening": sprite_get("Zelda"),
 	"link to the past": sprite_get("Zelda"),
 	"link between worlds": sprite_get("Zelda"),
+	"ocarina of time": sprite_get("Zelda"),
+	"majora's mask": sprite_get("Zelda"),
+	"the wind waker": sprite_get("Zelda"),
+	"twilight princess": sprite_get("Zelda"),
+	"skyward sword": sprite_get("Zelda"),
+	"minish cap": sprite_get("Zelda"),
+	"spirit tracks": sprite_get("Zelda"),
+	
 	"celeste": add_game_sprite("Celeste"),
 	"hollow knight": add_game_sprite("Hollow Knight"),
 	"sonic": add_game_sprite("Sonic"),
