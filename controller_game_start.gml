@@ -67,32 +67,6 @@ global.server_data = {}
 global.client_data = {}
 variable_struct_set(global.client_data, "ap_session", apsession)
 
-global.game_sprites = {
-	"Mario": add_game_sprite("Mario"),
-	"Zelda": add_game_sprite("Zelda"),
-	"Link": sprite_get("Zelda"),
-	"Celeste": add_game_sprite("Celeste"),
-	"Hollow Knight": add_game_sprite("Hollow Knight"),
-	"Sonic": add_game_sprite("Sonic"),
-	"Pokemon": add_game_sprite("Pokemon"),
-	"Mega Man": add_game_sprite("Mega Man"),
-	"MegaMan": sprite_get("Mega Man"),
-}
-
-global.game_sprite_names = variable_struct_get_names(global.game_sprites)
-
-global.get_game_sprite = function(slot) {
-	var game_name = global.ap_game_name(slot)
-    if(game_name != undefined){
-    	for(var i = 0; i < array_length(global.game_sprite_names); i++){
-    		if(string_pos(global.game_sprite_names[i], game_name) != 0){
-    			return variable_struct_get(global.game_sprites, global.game_sprite_names[i])
-    		}
-    	}
-    }
-    return sprite_get("spr_apitem_relic")
-}
-
 //load info from this connection
 var connectioninfo = file_text_open("data\\server_ConnectionInfo.json", true)
 if(connectioninfo != -1){
@@ -204,6 +178,93 @@ global.ap_item_id_range = {
     "hat": [182, 271]
 }
 
+global.game_sprites = {
+	"Mario": add_game_sprite("Mario"),
+	"Zelda": add_game_sprite("Zelda"),
+	"Link": sprite_get("Zelda"),
+	"Celeste": add_game_sprite("Celeste"),
+	"Hollow Knight": add_game_sprite("Hollow Knight"),
+	"Sonic": add_game_sprite("Sonic"),
+	"Pokemon": add_game_sprite("Pokemon"),
+	"Mega Man": add_game_sprite("Mega Man"),
+	"MegaMan": sprite_get("Mega Man"),
+}
+
+global.game_sprite_names = variable_struct_get_names(global.game_sprites)
+
+global.name_to_sprite = {
+	"Key Fragment": sMasterKeyShard,
+	"1000 Gems": sGem3,
+	"2500 Gems": sGem4,
+	"5000 Gems": sGem5,
+	"Garbage": sGarbageSkull
+}
+
+var item_ids = variable_struct_get_names(global.ap_mappings.item_id_to_name)
+var item_id = 0
+var item_sprite = sprite_get("spr_apitem_relic")
+
+for(var i = 0; i < array_length(item_ids); i++){
+	item_id = item_ids[i]
+	var item = variable_struct_get(global.ap_mappings.item_id_to_name, item_id)
+	
+	//characters
+	if((item_id >= global.ap_item_id_range.character[0] and item_id <= global.ap_item_id_range.character[1])
+    or item_id >= global.ap_item_id_range.refract_character[0] and item_id <= global.ap_item_id_range.refract_character[1]){
+		//the beefto exception o_o
+		if(item.name == "Beefto"){
+		    item_sprite = spr_beefto_tiny
+		}
+		else{
+		    //get the unit name of the normal skill and replace spaces with underscores
+		    var unit_name = unit_get_type_string(unit_info(item.internal_name).skill_a)
+		    unit_name = string_replace_all(unit_name, " ", "_")
+		    //cool exceptions bc the formatting is not consistent raaahhhhh
+		    if(unit_name == "mona")
+		        unit_name = "mona_knight"
+		    else if(unit_name == "guard_knight")
+		        unit_name = "guard"
+		    else if(unit_name == "polar_spinwulf")
+		    	unit_name = "spinwulf"
+		    item_sprite = sprite_get("codex_"+unit_name)
+		}
+    }
+    
+    //relics
+    else if(item_id >= global.ap_item_id_range.relic[0] and item_id <= global.ap_item_id_range.relic[1]){
+    	var info = get_relic_data(item.internal_name)
+    	item_sprite = info[2]
+    }
+    
+    //hats
+    else if(item_id >= global.ap_item_id_range.hat[0] and item_id <= global.ap_item_id_range.hat[1]){
+    	var hatinfo = get_hat_data(item.internal_name)
+    	if hatinfo != undefined
+    		item_sprite = hatinfo.hat_sprite
+    }
+    else {
+    	continue
+    }
+    variable_struct_set(global.name_to_sprite, item.name, item_sprite)
+}
+
+global.get_item_sprite = function(slot, item_name) {
+	var game_name = global.ap_game_name(slot)
+	//sprites for Shovel Knight games, mainly Pocket Dungeon
+	if(string_pos("Shovel Knight", game_name) != 0){
+		return global.struct_get_safe(global.name_to_sprite, item_name, sprite_get("spr_apitem_relic"))
+	}
+	//generic sprites for other games
+    else if(game_name != undefined){
+    	for(var i = 0; i < array_length(global.game_sprite_names); i++){
+    		if(string_pos(global.game_sprite_names[i], game_name) != 0){
+    			return variable_struct_get(global.game_sprites, global.game_sprite_names[i])
+    		}
+    	}
+    }
+    return sprite_get("spr_apitem_relic")
+}
+
 global.ap_relics = []
 global.unlocked_items = {}
 
@@ -283,7 +344,6 @@ process_items = function(itemlist){
         var items = variable_struct_get(global.ap_mappings, "item_id_to_name")
         var item_id = itemlist[i].item
         var item = variable_struct_get(items, item_id)
-        var popup_sprite = sprite_get("spr_apitem_relic")
         //permanent unlocks
         switch item.name {
             case "Shop Restock":
@@ -293,7 +353,6 @@ process_items = function(itemlist){
             case "Key Fragment":
                 var curr_fragments = global.struct_get_safe(global.unlocked_items, "key fragments", 0) + 1
                 variable_struct_set(global.unlocked_items, "key fragments", curr_fragments)
-                popup_sprite = sMasterKeyShard
             break
             case "Progressive Dungeon":
                 var curr_dungeons = global.struct_get_safe(global.unlocked_items, "prog dungeons", 0) + 1
@@ -308,30 +367,11 @@ process_items = function(itemlist){
                 if((item_id >= global.ap_item_id_range.character[0] and item_id <= global.ap_item_id_range.character[1])
                 or item_id >= global.ap_item_id_range.refract_character[0] and item_id <= global.ap_item_id_range.refract_character[1]){
                     variable_struct_set(global.unlocked_items, item.internal_name, 1)
-                    //the beefto exception o_o
-                    if(item.name == "Beefto"){
-                        popup_sprite = spr_beefto_tiny
-                    }
-                    else{
-                        //get the unit name of the normal skill and replace spaces with underscores
-                        var unit_name = unit_get_type_string(unit_info(item.internal_name).skill_a)
-                        unit_name = string_replace_all(unit_name, " ", "_")
-                        //cool exceptions bc the formatting is not consistent raaahhhhh
-                        if(unit_name == "mona")
-                            unit_name = "mona_knight"
-                        else if(unit_name == "guard_knight")
-                            unit_name = "guard"
-                        else if(unit_name == "polar_spinwulf")
-                        	unit_name = "spinwulf"
-                        popup_sprite = sprite_get("codex_"+unit_name)
-                    }
                 }
                 //relics
                 else if(item_id >= global.ap_item_id_range.relic[0] and item_id <= global.ap_item_id_range.relic[1]){
                     variable_struct_set(global.unlocked_items, item.internal_name, 1)
                     unlock_relic(item.internal_name)
-                    var info = get_relic_data(item.internal_name)
-                    popup_sprite = info[2]
                     array_push(global.ap_relics, item.internal_name)
                 }
             break
@@ -341,19 +381,15 @@ process_items = function(itemlist){
             switch item.name {
                 case "1000 Gems":
                     gems_to_give += 1000
-                    popup_sprite = sGem3
                 break
                 case "2500 Gems":
                     gems_to_give += 2500
-                    popup_sprite = sGem4
                 break
                 case "5000 Gems":
                     gems_to_give += 5000
-                    popup_sprite = sGem5
                 break
                 case "Garbage":
                     junk_to_create += 10
-                    popup_sprite = sGarbageSkull
                 break
                 default:
                     //hats
@@ -365,8 +401,6 @@ process_items = function(itemlist){
                             add_modifier(item.internal_name)
                             remove_modifier(array_shift(active_modifiers))
                         }
-                        var info = get_hat_data(item.internal_name)
-                        popup_sprite = info.hat_sprite
                     }
                     break
             }
@@ -381,7 +415,7 @@ process_items = function(itemlist){
             array_push(notif_queue, {
                 name: string_concat("[/cycle]", cycle_color, item_name),
                 text: "From "+player_name,
-                sprite: popup_sprite
+                sprite: global.struct_get_safe(global.name_to_sprite, item_name, sprite_get("spr_apitem_relic"))
             })
         }
     }
@@ -422,7 +456,7 @@ set_shop_item_data = function(locationscouts){
                 name = item_name
                 
                 //add custom item sprites
-                var spr = global.get_game_sprite(loc_info.player)
+                var spr = global.get_item_sprite(loc_info.player, item_name)
                 sprite_index = spr
                 sprite = spr
                 
