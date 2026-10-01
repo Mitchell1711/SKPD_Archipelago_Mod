@@ -1,5 +1,6 @@
 var add_mod = function(){
-    for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
+    var hats = min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats)
+    for(var i = 0; i < hats; i++){
         if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0){
             add_modifier(active_modifiers[i])
             create_hat_notif(active_modifiers[i])

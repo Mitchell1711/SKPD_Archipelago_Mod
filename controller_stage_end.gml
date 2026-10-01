@@ -3,7 +3,8 @@ if !is_hub() {
         repeat(array_length(modifiers_to_remove)){
             remove_modifier(array_shift(modifiers_to_remove))
         }
-        for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
+        var hats = min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats)
+        for(var i = 0; i < hats; i++){
             var modif = array_shift(active_modifiers)
             array_push(modifiers_to_remove, modif)
             add_modifier(modif)
