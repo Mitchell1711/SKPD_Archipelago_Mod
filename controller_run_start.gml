@@ -1,11 +1,22 @@
 var add_mod = function(){
     for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
-        if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0 ||
-        global.server_data.ConnectionInfo.slot_data.HatExpiration == 2)
+        if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0){
             add_modifier(active_modifiers[i])
-        else if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 1)
-            add_modifier(array_shift(active_modifiers))
+            create_hat_notif(active_modifiers[i])
+        }
+        else if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 1){
+            var modif = array_shift(active_modifiers)
+            add_modifier(modif)
+            create_hat_notif(modif)
+        }
+        else if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 2) {
+            var modif = array_shift(active_modifiers)
+            array_push(modifiers_to_remove, modif)
+            add_modifier(modif)
+            create_hat_notif(modif)
+        }
     }
+    save_modifiers(active_modifiers)
 }
 
 var create_void_stages = function(){

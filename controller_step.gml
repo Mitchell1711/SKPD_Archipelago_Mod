@@ -87,7 +87,7 @@ with(oGrid){
 }
 
 //handle archipelago notifications
-if(array_length(notif_queue) > 0 and !is_title() and !game_is_paused() and !instance_exists(oDescriptionPopup)){
+if(array_length(notif_queue) > 0 and !is_title() and !game_is_paused() and !instance_exists(oDescriptionPopup) and instance_exists(oGrid)){
     with instance_create(x, y, oDescriptionPopup) {
         var info = array_shift(other.notif_queue)
         name = string_replace_all(info.name, "_", " ")

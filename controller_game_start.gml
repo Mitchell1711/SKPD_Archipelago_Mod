@@ -45,11 +45,18 @@ curr_boss = undefined
 global.ap_shrine_index = 0
 message_queue = []
 notif_queue = []
+hat_notif_queue = []
 packets_to_check = []
-active_modifiers = []
+active_modifiers = json_parse(base64_decode(savedata_read("active_modifiers", "W10=")))
+modifiers_to_remove = []
 global.ap_playerid = noone
+global.ap_modcontroller = object_index
 do_dialogue_proceed = false
 ap_dialogues = 0
+
+save_modifiers = function() {
+	savedata_save("active_modifiers", base64_encode(json_stringify(active_modifiers)))
+}
 
 skill_swap_index = 0
 skill_swap_target_index = 0
@@ -198,10 +205,18 @@ global.game_sprites = {
 	"hollow knight": add_game_sprite("Hollow Knight"),
 	"sonic": add_game_sprite("Sonic"),
 	"pokemon": add_game_sprite("Pokemon"),
+	"pokémon": sprite_get("Pokemon"),
 	"mega man": add_game_sprite("Mega Man"),
 	"megaman": sprite_get("Mega Man"),
-	"hat in time": sChronoClock,
-	"blasphemous": sprite_get("Blasphemous")
+	"hat in time": sBlessChronosGlass,
+	"blasphemous": add_game_sprite("Blasphemous"),
+	"paint": sBlessPuzzlePalette,
+	
+	// "metroid": sprite_get("Metroid"),
+	// "minecraft": sprite_get("Minecraft"),
+	// "pizza tower": sprite_get("Pizza Tower"),
+	// "jigsaw": sprite_get("Jigsaw"),
+	// "mina the hollower": sprite_get("Mina the Hollower")
 }
 
 global.game_sprite_names = variable_struct_get_names(global.game_sprites)
@@ -288,6 +303,15 @@ var items = variable_struct_get(global.ap_mappings, "item_id_to_name")
 for(var i = global.ap_item_id_range.relic[0]; i <= global.ap_item_id_range.relic[1]; i++){
     var item = variable_struct_get(items, i)
     ban_relic(item.internal_name)
+}
+
+create_hat_notif = function(modifier) {
+	var data = get_hat_data(modifier)
+	array_push(hat_notif_queue, {
+        name: loc(data.hat_display_name),
+        text: data.text_description,
+        sprite: data.hat_sprite
+    })
 }
 
 global.send_packet = function(packet){
@@ -415,6 +439,8 @@ process_items = function(itemlist){
                             add_modifier(item.internal_name)
                             remove_modifier(array_shift(active_modifiers))
                         }
+                        
+                        save_modifiers(active_modifiers)
                     }
                     break
             }

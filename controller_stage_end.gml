@@ -1,6 +1,14 @@
-if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 2) {
-    for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
-        remove_modifier(array_shift(active_modifiers[i]))
-        add_modifier(active_modifiers[i])
+if !is_hub() {
+    if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 2) {
+        repeat(array_length(modifiers_to_remove)){
+            remove_modifier(array_shift(modifiers_to_remove))
+        }
+        for(var i = 0; i < min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats); i++){
+            var modif = array_shift(active_modifiers)
+            array_push(modifiers_to_remove, modif)
+            add_modifier(modif)
+            create_hat_notif(modif)
+        }
+        save_modifiers(active_modifiers)
     }
 }
