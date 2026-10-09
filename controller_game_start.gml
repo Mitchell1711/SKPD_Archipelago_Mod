@@ -28,8 +28,8 @@ global.array_shuffle = function(input_array) {
 	return array;
 }
 
-add_game_sprite = function(game, frames = 1) {
-	return sprite_add(game, "sprites/item_icons/"+game+".png", frames, true, false, 20, 20, noone)
+add_game_sprite = function(game) {
+	return sprite_add(game, "sprites/item_icons/"+game+".png", 1, true, false, 20, 20, noone)
 }
 
 apsession = savedata_read("ap_session", 0)
@@ -39,7 +39,7 @@ if(apsession == 0)
 item_index = savedata_read("item_index", 0)
 session_item_index = 0
 curr_prefab = ""
-shovel_knight_execution_timer = 0
+hub_knight_timer = 0
 packet_timer = 0
 curr_boss = undefined
 global.ap_shrine_index = 0
@@ -51,6 +51,7 @@ active_modifiers = json_parse(base64_decode(savedata_read("active_modifiers", "W
 modifiers_to_remove = []
 global.ap_playerid = noone
 global.ap_modcontroller = object_index
+level_index = 0
 do_dialogue_proceed = false
 ap_dialogues = 0
 
@@ -108,7 +109,7 @@ file_text_close(skpd_mappings_file)
 
 //create buffer to store checked locations
 var buff_string = savedata_read("checked_locations", undefined)
-var buff_size = array_length(variable_struct_get_names(global.ap_mappings.location_name_to_id))
+var buff_size = floor(array_length(variable_struct_get_names(global.ap_mappings.location_name_to_id)) / 8)
 global.checked_locations = buffer_create(buff_size, buffer_fast, 1)
 buffer_seek(global.checked_locations, buffer_seek_start, 0)
 //fill buffer with empty data if not yet saved to savefile
@@ -127,15 +128,31 @@ else {
     }
 }
 
-global.save_location = function(location, val){
-    buffer_seek(global.checked_locations, buffer_seek_start, location - 100)
-    buffer_write(global.checked_locations, buffer_u8, val)
+global.save_location = function(location){
+	//the smallest size you can write to a buffer is an 8 bit integer
+	//so we do some extra bit shifting on each integer before saving them to the buffer
+	var buffer_loc = location - 100
+	
+	var buffer_offset = floor(buffer_loc / 8)
+	var bitshift = buffer_loc % 8
+	var buffer_val = buffer_peek(global.checked_locations, buffer_offset, buffer_u8)
+	
+	buffer_val = buffer_val | (00000001 << bitshift)
+	
+    buffer_seek(global.checked_locations, buffer_seek_start, buffer_offset)
+    buffer_write(global.checked_locations, buffer_u8, buffer_val)
     var buff_string = buffer_base64_encode(global.checked_locations, 0, buffer_get_size(global.checked_locations))
     savedata_save("checked_locations", buff_string)
 }
 
 global.read_location = function(location){
-    return buffer_peek(global.checked_locations, location - 100, buffer_u8)
+	var buffer_loc = location - 100
+	
+	var buffer_offset = floor(buffer_loc / 8)
+	var bitshift = buffer_loc % 8
+	var buffer_val = buffer_peek(global.checked_locations, buffer_offset, buffer_u8)
+	
+    return (buffer_val & (00000001 << bitshift)) != 0
 }
 
 get_boss_check = false
@@ -211,12 +228,13 @@ global.game_sprites = {
 	"hat in time": sBlessChronosGlass,
 	"blasphemous": add_game_sprite("Blasphemous"),
 	"paint": sBlessPuzzlePalette,
-	
-	// "metroid": sprite_get("Metroid"),
-	// "minecraft": sprite_get("Minecraft"),
-	// "pizza tower": sprite_get("Pizza Tower"),
-	// "jigsaw": sprite_get("Jigsaw"),
-	// "mina the hollower": sprite_get("Mina the Hollower")
+	"metroid": add_game_sprite("Metroid"),
+	"minecraft": add_game_sprite("Minecraft"),
+	"pizza tower": add_game_sprite("Pizza Tower"),
+	"mina the hollower": add_game_sprite("Mina the Hollower"),
+	"animal well": add_game_sprite("ANIMAL WELL"),
+	"bomberman": sBlessBombSeedBag,
+	"yoshi's island": add_game_sprite("Yoshi's Island")
 }
 
 global.game_sprite_names = variable_struct_get_names(global.game_sprites)
@@ -279,9 +297,10 @@ for(var i = 0; i < array_length(item_ids); i++){
 
 global.get_item_sprite = function(slot, item_name) {
 	var game_name = string_lower(global.ap_game_name(slot))
-	//sprites for Shovel Knight games, mainly Pocket Dungeon
-	if(string_pos("shovel knight", game_name) != 0){
-		return global.struct_get_safe(global.name_to_sprite, item_name, sprite_get("spr_apitem_relic"))
+	//sprites Pocket Dungeon, but grabs a matching sprite if the item of another game happens to match up
+	var sprite = global.struct_get_safe(global.name_to_sprite, item_name, sprite_get("spr_apitem_relic"))
+	if(string_pos("shovel knight pocket dungeon", game_name) != 0 or sprite != sprite_get("spr_apitem_relic")){
+		return sprite
 	}
 	//generic sprites for other games
     else if(game_name != undefined){
@@ -310,7 +329,8 @@ create_hat_notif = function(modifier) {
 	array_push(hat_notif_queue, {
         name: loc(data.hat_display_name),
         text: data.text_description,
-        sprite: data.hat_sprite
+        sprite: data.hat_sprite,
+        timer: 100
     })
 }
 
@@ -323,7 +343,7 @@ global.send_packet = function(packet){
                     array_push(global.client_data.LocationChecks, loc_id)
                 else
                     variable_struct_set(global.client_data, "LocationChecks", [loc_id])
-                global.save_location(loc_id, 1)
+                global.save_location(loc_id)
             }
             else{
                 return
@@ -474,7 +494,6 @@ set_shop_item_data = function(locationscouts){
                 if(loc_info.flags & 0b001 != 0){
                     chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
                     global.ap_color_map.progression, item_name, "[/c]! It seems to be quite important to them!")
-                    shop_item_price += 2000
                 }
                 //useful item
                 else if(loc_info.flags & 0b010 != 0){
@@ -496,14 +515,9 @@ set_shop_item_data = function(locationscouts){
                 name = item_name
                 
                 //add custom item sprites
-                var spr = global.get_item_sprite(loc_info.player, item_name)
-                sprite_index = spr
-                sprite = spr
-                
+                sprite = global.get_item_sprite(loc_info.player, item_name)
                 found = true
             }
-            
-            global.save_location(location, 2)
         }
     }
 }
@@ -511,10 +525,6 @@ set_shop_item_data = function(locationscouts){
 global.update_char_data = function(){
     var charlist = variable_struct_get_names(global.ap_mappings.characters)
     for(var i = 0; i < array_length(charlist); i++){
-        //quandary sage doesn't have dungeon shop locations or a refract ability
-        if(charlist[i] == "guard knight")
-            continue
-        
         var char_id = unit_get_type_int(charlist[i])
         if !variable_struct_exists(global.char_data, char_id)
             variable_struct_set(global.char_data, char_id, {})
@@ -524,21 +534,21 @@ global.update_char_data = function(){
         global.struct_get_safe(global.unlocked_items, charlist[i], false) and 
         global.struct_get_safe(global.unlocked_items, charlist[i]+" b", false))
         //fill location tracker array
-        var visitedarray = []
-        var lvl = 2
-        var char_name = variable_struct_get(global.ap_mappings.characters, charlist[i])
-        repeat(8){
-            var loc_name = string_concat("Dungeon ", lvl, " Shop - ", char_name)
-            var location = variable_struct_get(global.ap_mappings.location_name_to_id, loc_name)
-            array_push(visitedarray, global.read_location(location))
-            lvl++
-        }
-        var location = variable_struct_get(global.ap_mappings.location_name_to_id, "Scholar Sanctum Shop - "+ char_name)
-        array_push(visitedarray, global.read_location(location))
-        location = variable_struct_get(global.ap_mappings.location_name_to_id, "Run Complete - "+ char_name)
-        array_push(visitedarray, global.read_location(location))
-        var char_struct = variable_struct_get(global.char_data, char_id)
-        variable_struct_set(char_struct, "shophints", visitedarray)
+        // var visitedarray = []
+        // var lvl = 2
+        // var char_name = variable_struct_get(global.ap_mappings.characters, charlist[i])
+        // repeat(8){
+        //     var loc_name = string_concat("Dungeon ", lvl, " Shop - ", char_name)
+        //     var location = variable_struct_get(global.ap_mappings.location_name_to_id, loc_name)
+        //     array_push(visitedarray, global.read_location(location))
+        //     lvl++
+        // }
+        // var location = variable_struct_get(global.ap_mappings.location_name_to_id, "Scholar Sanctum Shop - "+ char_name)
+        // array_push(visitedarray, global.read_location(location))
+        // location = variable_struct_get(global.ap_mappings.location_name_to_id, "Run Complete - "+ char_name)
+        // array_push(visitedarray, global.read_location(location))
+        // var char_struct = variable_struct_get(global.char_data, char_id)
+        // variable_struct_set(char_struct, "shophints", visitedarray)
     }
 }
 
@@ -609,10 +619,18 @@ global.ap_shop_item = function(index, loc_name, xpos, ypos, price){
                     file_text_close(packet_file)
                     
                     //update buffer with new checked location
-                    buffer_seek(global.checked_locations, buffer_seek_start, location - 100)
-                    buffer_write(global.checked_locations, buffer_u8, 1)
-                    var buff_string = buffer_base64_encode(global.checked_locations, 0, buffer_get_size(global.checked_locations))
-                    savedata_save("checked_locations", buff_string)
+                    var buffer_loc = location - 100
+
+					var buffer_offset = floor(buffer_loc / 8)
+					var bitshift = buffer_loc % 8
+					var buffer_val = buffer_peek(global.checked_locations, buffer_offset, buffer_u8)
+					
+					buffer_val = buffer_val | (00000001 << bitshift)
+					
+				    buffer_seek(global.checked_locations, buffer_seek_start, buffer_offset)
+				    buffer_write(global.checked_locations, buffer_u8, buffer_val)
+				    var buff_string = buffer_base64_encode(global.checked_locations, 0, buffer_get_size(global.checked_locations))
+				    savedata_save("checked_locations", buff_string)
                     
             		save_purchase_info()
             		instance_destroy(id)

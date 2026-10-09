@@ -1,4 +1,4 @@
-unit_id = "archipelago"
+unit_id = "ap_announcer"
 
 name = "Archipelago"
 description = ""

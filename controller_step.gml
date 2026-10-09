@@ -52,7 +52,7 @@ repeat(array_length(packets_to_check)){
                 break
             case "CheckedLocations":
                 for(var i = 0; i < array_length(global.server_data.CheckedLocations); i++){
-                    global.save_location(global.server_data.CheckedLocations[i], 1)
+                    global.save_location(global.server_data.CheckedLocations[i])
                 }
                 break
             case "LocationSync":
@@ -94,6 +94,7 @@ if(array_length(notif_queue) > 0 and !is_title() and !game_is_paused() and !inst
         text = info.text
         sprite_index = info.sprite
         player_index = 1
+        timer = global.struct_get_safe(info, "timer", 175)
     }
 }
 
@@ -107,7 +108,7 @@ if(array_length(message_queue) > 0 and !game_is_paused() and !is_title() and !gr
             ceil_y = gridy + 1
         }
     }
-    var unit = unit_create("archipelago", 0, ceil_y)
+    var unit = unit_create("ap_announcer", 0, ceil_y)
     if(unit != noone){
         with oDialogue {
             repeat(array_length(other.message_queue)){
@@ -152,6 +153,10 @@ if(get_boss_check){
     }
 }
 
+if(is_title()){
+    curr_prefab = "title"
+}
+
 //on prefab load
 with(oGrid){
     global.ap_playerid = player
@@ -160,31 +165,31 @@ with(oGrid){
         
         switch specific_prefab_loaded {
             case "hub":
-                other.shovel_knight_execution_timer = 2
                 other.get_boss_check = false
                 global.update_char_data()
+            case "hub2":
+            case "hub3":
+            case "hub4":
+            case "minigame":
+                other.hub_knight_timer = 2
             break
             case "unlocks":
-            case "chester":
                 var loc_info = {}
-                if (global.server_data.ConnectionInfo.slot_data.DungeonShopHints 
-                or specific_prefab_loaded == "unlocks"){
-                    if(variable_struct_exists(global.server_data, "LocationInfo"))
-                        loc_info = global.server_data.LocationInfo
-                    var locationscouts = []
-                    with(oUnit){
-                        if variable_instance_exists(id, "is_shop_location") {
-                            if(!variable_struct_exists(loc_info, location)){
-                                array_push(locationscouts, location)
-                            }
+                if(variable_struct_exists(global.server_data, "LocationInfo"))
+                    loc_info = global.server_data.LocationInfo
+                var locationscouts = []
+                with(oUnit){
+                    if variable_instance_exists(id, "is_shop_location") {
+                        if(!variable_struct_exists(loc_info, location)){
+                            array_push(locationscouts, location)
                         }
                     }
-                    if(array_length(locationscouts) != 0){
-                        global.send_packet({
-                            "cmd": "LocationScouts",
-                            "locations": locationscouts
-                        })
-                    }
+                }
+                if(array_length(locationscouts) != 0){
+                    global.send_packet({
+                        "cmd": "LocationScouts",
+                        "locations": locationscouts
+                    })
                 }
                 other.set_shop_item_data(loc_info)
             break
@@ -209,10 +214,17 @@ with(oGrid){
     }
 }
 
-//special handling for shovel knight hub unit because it crashes the game if you try to remove it in the prefab
-if(shovel_knight_execution_timer > 0){
-    shovel_knight_execution_timer--
-    if(shovel_knight_execution_timer == 0){
-        global.handle_hub_char("shovel knight", 4, 5)
+//stagger removing the knight units by a couple of frames
+if(hub_knight_timer > 0){
+    hub_knight_timer--
+    if(hub_knight_timer == 0){
+        with(oUnit){
+            if(is_knight){
+                var knight_id = unit_get_type_string(skill_a)
+                if(skill_a != grid_master.player.skill_a){
+                    global.handle_hub_char(knight_id, gridx, gridy)
+                }
+            }
+        }
     }
 }
