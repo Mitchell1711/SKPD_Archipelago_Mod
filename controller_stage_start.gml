@@ -17,7 +17,6 @@ if(level_id == "scholars sanctum"){
     }
 }
 
-apitems_total = 2
 apitem_index = 1
 
 var char = unit_get_type_string(player.skill_a)

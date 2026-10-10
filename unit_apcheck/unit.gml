@@ -5,7 +5,7 @@ description = "Contains an item from another world!"
 
 behaviors = ""
 
-hp = 2
+hp = 1
 atk = 0
 
 sfx_hurt = sfxSoilGarbageHurt

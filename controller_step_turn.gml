@@ -11,7 +11,7 @@ if(is_at_fight_zone() and !is_sideroom()){
 with(oGrid){
     if(char_name != undefined){
         var progress_percent = progress / progress_required
-        var required_progress = apitem_index / (apitems_total + 1)
+        var required_progress = apitem_index / (global.server_data.ConnectionInfo.slot_data.DungeonItemAmount + 1)
         if(required_progress < 1 && progress_percent > required_progress){
             var loc_name = string_concat(dungeon_name, " Item ", apitem_index, " - ", char_name)
             var loc_id = int64(variable_struct_get(global.ap_mappings.location_name_to_id, loc_name))
@@ -26,6 +26,7 @@ with(oGrid){
                     if ((unit_to_replace.is_enemy || unit_to_replace.is_heal) && !(unit_to_replace.is_grapps)){
                         unit_destroy(unit_to_replace)
                         ap_check = unit_create("ap_check", rand_location, 0)
+                        apitem_index++
                     }
                 }
                 ap_check.location_name = loc_name

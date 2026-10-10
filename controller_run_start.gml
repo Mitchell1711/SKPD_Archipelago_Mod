@@ -1,4 +1,7 @@
 var add_mod = function(){
+    repeat(array_length(modifiers_to_remove)){
+        remove_modifier(array_shift(modifiers_to_remove))
+    }
     var hats = min(array_length(active_modifiers), global.server_data.ConnectionInfo.slot_data.MaxHats)
     for(var i = 0; i < hats; i++){
         if(global.server_data.ConnectionInfo.slot_data.HatExpiration == 0){
