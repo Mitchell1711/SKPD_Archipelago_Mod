@@ -109,7 +109,7 @@ file_text_close(skpd_mappings_file)
 
 //create buffer to store checked locations
 var buff_string = savedata_read("checked_locations", undefined)
-var buff_size = floor(array_length(variable_struct_get_names(global.ap_mappings.location_name_to_id)) / 8)
+var buff_size = ceil(array_length(variable_struct_get_names(global.ap_mappings.location_name_to_id)) / 8)
 global.checked_locations = buffer_create(buff_size, buffer_fast, 1)
 buffer_seek(global.checked_locations, buffer_seek_start, 0)
 //fill buffer with empty data if not yet saved to savefile
@@ -330,7 +330,7 @@ create_hat_notif = function(modifier) {
         name: loc(data.hat_display_name),
         text: data.text_description,
         sprite: data.hat_sprite,
-        timer: 100
+        timer: 125
     })
 }
 
@@ -534,21 +534,28 @@ global.update_char_data = function(){
         global.struct_get_safe(global.unlocked_items, charlist[i], false) and 
         global.struct_get_safe(global.unlocked_items, charlist[i]+" b", false))
         //fill location tracker array
-        // var visitedarray = []
-        // var lvl = 2
-        // var char_name = variable_struct_get(global.ap_mappings.characters, charlist[i])
-        // repeat(8){
-        //     var loc_name = string_concat("Dungeon ", lvl, " Shop - ", char_name)
-        //     var location = variable_struct_get(global.ap_mappings.location_name_to_id, loc_name)
-        //     array_push(visitedarray, global.read_location(location))
-        //     lvl++
-        // }
-        // var location = variable_struct_get(global.ap_mappings.location_name_to_id, "Scholar Sanctum Shop - "+ char_name)
-        // array_push(visitedarray, global.read_location(location))
-        // location = variable_struct_get(global.ap_mappings.location_name_to_id, "Run Complete - "+ char_name)
-        // array_push(visitedarray, global.read_location(location))
-        // var char_struct = variable_struct_get(global.char_data, char_id)
-        // variable_struct_set(char_struct, "shophints", visitedarray)
+        var checkarray = []
+        var char_name = variable_struct_get(global.ap_mappings.characters, charlist[i])
+        for(var lvl = 1; lvl <= 10; lvl++){
+        	var checked = 0
+        	for(var item = 1; item <= global.server_data.ConnectionInfo.slot_data.DungeonItemAmount; item++){
+        		if(lvl == 10){
+        			var loc_name = string_concat("Scholar Sanctum Item ", item, " - ", char_name)
+        		}
+        		else{
+        			var loc_name = string_concat("Dungeon ", lvl, " Item ", item, " - ", char_name)
+        		}
+        		var location = variable_struct_get(global.ap_mappings.location_name_to_id, loc_name)
+        		if(global.read_location(location)){
+        			checked++
+        		}
+        	}
+        	array_push(checkarray, checked == global.server_data.ConnectionInfo.slot_data.DungeonItemAmount)
+        }
+        location = variable_struct_get(global.ap_mappings.location_name_to_id, "Run Complete - "+ char_name)
+        array_push(checkarray, global.read_location(location))
+        var char_struct = variable_struct_get(global.char_data, char_id)
+        variable_struct_set(char_struct, "locationchecks", checkarray)
     }
 }
 
