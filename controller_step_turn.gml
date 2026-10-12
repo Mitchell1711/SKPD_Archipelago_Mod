@@ -8,8 +8,9 @@ if(is_at_fight_zone() and !is_sideroom()){
 }
 
 
+
 with(oGrid){
-    if(char_name != undefined){
+    if(char_name != undefined && level_idx < 11){
         var progress_percent = progress / progress_required
         var required_progress = apitem_index / (global.server_data.ConnectionInfo.slot_data.DungeonItemAmount + 1)
         if(required_progress < 1 && progress_percent > required_progress){

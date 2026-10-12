@@ -419,6 +419,9 @@ process_items = function(itemlist){
             case "Starting Relic Slot":
                 var relic_slots = global.struct_get_safe(global.unlocked_items, "relic slots", 0) + 1
                 variable_struct_set(global.unlocked_items, "relic slots", relic_slots)
+                if (get_grid_master().level_id == "scholars sanctum") {
+                	give_key_fragment()
+                }
             break
             default:
                 //characters
