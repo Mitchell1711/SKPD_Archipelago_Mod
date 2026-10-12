@@ -502,6 +502,7 @@ set_shop_item_data = function(locationscouts){
                 else if(loc_info.flags & 0b010 != 0){
                     chester_desc = string_concat("That's ", global.ap_color_map.player, global.ap_player_name(loc_info.player),"'s[/c] ", 
                     global.ap_color_map.useful, item_name, "[/c]! It seems like it would come in handy!")
+                    shop_item_price -= 1000
                 }
                 //trap item
                 else if(loc_info.flags & 0b100 != 0){
