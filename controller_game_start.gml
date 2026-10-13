@@ -436,6 +436,9 @@ process_items = function(itemlist){
                     variable_struct_set(global.unlocked_items, item.internal_name, 1)
                     unlock_relic(item.internal_name)
                     array_push(global.ap_relics, item.internal_name)
+            		if(is_at_fight_zone()){
+                    	give_relic(item.internal_name, 1, false)
+                    }
                 }
             break
         }
