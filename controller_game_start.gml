@@ -411,6 +411,11 @@ process_items = function(itemlist){
             case "Key Fragment":
                 var curr_fragments = global.struct_get_safe(global.unlocked_items, "key fragments", 0) + 1
                 variable_struct_set(global.unlocked_items, "key fragments", curr_fragments)
+                with(oGrid){
+                	if(level_id == "scholars sanctum"){
+                		give_key_fragment()
+                	}
+                }
             break
             case "Progressive Dungeon":
                 var curr_dungeons = global.struct_get_safe(global.unlocked_items, "prog dungeons", 0) + 1
@@ -419,9 +424,6 @@ process_items = function(itemlist){
             case "Starting Relic Slot":
                 var relic_slots = global.struct_get_safe(global.unlocked_items, "relic slots", 0) + 1
                 variable_struct_set(global.unlocked_items, "relic slots", relic_slots)
-                if (get_grid_master().level_id == "scholars sanctum") {
-                	give_key_fragment()
-                }
             break
             default:
                 //characters
