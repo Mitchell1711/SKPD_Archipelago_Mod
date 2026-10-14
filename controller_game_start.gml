@@ -569,7 +569,6 @@ global.update_char_data = function(){
 }
 
 global.handle_hub_char = function(char, xpos, ypos){
-    var unlocked = true
     if(!global.struct_get_safe(global.unlocked_items, char, false)){
         var knight = grid_get(xpos, ypos)
         var spr = undefined
@@ -588,7 +587,12 @@ global.handle_hub_char = function(char, xpos, ypos){
         }
         else {
             unit_destroy(knight)
-            unlocked = false
+            if(char == "tinker knight"){
+            	with unit_create("tree", xpos, ypos){
+            		sprite_index = sPropTable
+            		image_alpha = 0
+            	}
+            }
         }
     }
 }
