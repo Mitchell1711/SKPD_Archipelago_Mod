@@ -573,14 +573,17 @@ global.handle_hub_char = function(char, xpos, ypos){
     if(!global.struct_get_safe(global.unlocked_items, char, false)){
         var knight = grid_get(xpos, ypos)
         var spr = undefined
+        var txt = ""
         with(knight)
             spr = sprite_index
+            txt = dialogue
         if(global.struct_get_safe(global.unlocked_items, char + " b", false)){
             unit_transform(knight, char + " b")
             if(spr != undefined){
                 knight = grid_get(xpos, ypos)
                 with(knight)
                     sprite_index = spr
+                    dialogue = txt
             }
         }
         else {
