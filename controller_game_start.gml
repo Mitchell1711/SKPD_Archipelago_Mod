@@ -595,6 +595,14 @@ global.handle_hub_char = function(char, xpos, ypos){
             }
         }
     }
+    if(char == "mona"){
+    	if(!(global.struct_get_safe(global.unlocked_items, "plague knight", false) or 
+    	global.struct_get_safe(global.unlocked_items, "plague knight b", false))){
+    		with grid_get(xpos, ypos){
+    			sprite_index = sMonaKnight
+    		}
+    	}
+    }
 }
 
 global.ap_shop_item = function(index, loc_name, xpos, ypos, price){
