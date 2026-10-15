@@ -245,6 +245,9 @@ global.name_to_sprite = {
 	"2500 Gems": sGem4,
 	"5000 Gems": sGem5,
 	"Garbage": sGarbageSkull
+	// "Progressive Dungeon": sprite_add("prog_dungeon", "sprites/spr_prog_dungeon.png", 1, true, false, 20, 20, noone),
+	// "Shop Restock": sprite_add("shop_restock", "sprites/spr_shop_restock.png", 1, true, false, 20, 20, noone),
+	// "Starting Relic Slot": sprite_add("relic_slot", "sprites/spr_relic_slot.png", 1, true, false, 20, 20, noone)
 }
 
 var item_ids = variable_struct_get_names(global.ap_mappings.item_id_to_name)
