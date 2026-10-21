@@ -161,6 +161,7 @@ if(is_title()){
 with(oGrid){
     global.ap_playerid = player
     if other.curr_prefab != specific_prefab_loaded {
+        print(specific_prefab_loaded)
         other.curr_prefab = specific_prefab_loaded
         
         switch specific_prefab_loaded {
@@ -171,6 +172,7 @@ with(oGrid){
             case "hub3":
             case "hub4":
             case "minigame":
+            case "test hub":
                 other.hub_knight_timer = 2
             break
             case "unlocks":
