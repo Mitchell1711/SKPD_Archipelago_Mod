@@ -2,8 +2,10 @@
 if(is_at_fight_zone() and !is_sideroom()){
     if(junk_to_create > 0){
         var junk = unit_create("junk block", irandom_range(0, GRID_WIDTH - 1), 0)
-        if(junk != noone)
+        if(junk != noone){
             junk_to_create--
+            junk.sprite_index = junk_sprite
+        }
     }
 }
 

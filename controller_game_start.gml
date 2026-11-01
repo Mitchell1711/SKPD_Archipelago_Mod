@@ -94,6 +94,7 @@ file_text_write_string(packet_file, json_stringify(global.client_packets))
 file_text_close(packet_file)
 
 junk_to_create = 0
+junk_sprite = sGarbageSkull
 gems_to_give = 0
 global.char_data = {}
 
@@ -459,6 +460,10 @@ process_items = function(itemlist){
                 break
                 case "Garbage":
                     junk_to_create += 10
+                    junk_sprite = choose(sGarbageSkull, sVersusJunk_Cheese, sVersusJunk_Cloud,
+                    sVersusJunk_Clown, sVersusJunk_Evil, sVersusJunk_Fish, sVersusJunk_Golden, 
+                    sVersusJunk_Luchador, sVersusJunk_Moai, sVersusJunk_Pirate, sVersusJunk_Present, 
+                    sVersusJunk_Troupple)
                 break
                 default:
                     //hats
