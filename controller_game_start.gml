@@ -50,7 +50,7 @@ packets_to_check = []
 active_modifiers = json_parse(base64_decode(savedata_read("active_modifiers", "W10=")))
 modifiers_to_remove = []
 global.ap_playerid = noone
-global.ap_modcontroller = object_index
+global.ap_modcontroller = id
 level_index = 0
 do_dialogue_proceed = false
 ap_dialogues = 0
