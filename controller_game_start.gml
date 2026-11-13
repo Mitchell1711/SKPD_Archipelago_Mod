@@ -636,7 +636,7 @@ global.ap_shop_item = function(index, loc_name, xpos, ypos, price){
                 location = loc_id
                 found = false
                 shop_purchase_condition = function() {
-            		return check_gems() > shop_item_price
+            		return check_gems() >= shop_item_price
             	}
                 on_purchase = function() {
             		sfx_play(sfxBlessingBought)
